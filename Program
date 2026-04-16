@@ -1,0 +1,45 @@
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelEncoder
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score
+
+# Step 1: Create dataset directly (no CSV needed)
+data = pd.DataFrame({
+    'Gender': ['Male','Female','Male','Male','Female'],
+    'Married': ['Yes','No','Yes','Yes','No'],
+    'Education': ['Graduate','Graduate','Not Graduate','Graduate','Not Graduate'],
+    'ApplicantIncome': [5000,3000,4000,6000,3500],
+    'LoanAmount': [200,100,150,250,120],
+    'Loan_Status': [1,0,1,1,0]
+})
+
+# Step 2: Convert categorical to numeric
+le = LabelEncoder()
+for col in data.columns:
+    if data[col].dtype == 'object':
+        data[col] = le.fit_transform(data[col])
+
+# Step 3: Split data
+X = data.drop('Loan_Status', axis=1)
+y = data['Loan_Status']
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
+
+# Step 4: Train model
+model = DecisionTreeClassifier()
+model.fit(X_train, y_train)
+
+# Step 5: Predict
+y_pred = model.predict(X_test)
+
+print("Accuracy:", accuracy_score(y_test, y_pred))
+
+# Step 6: New prediction
+new_data = [[1, 1, 0, 5000, 200]]
+prediction = model.predict(new_data)
+
+if prediction[0] == 1:
+    print("Loan Approved")
+else:
+    print("Loan Not Approved")
